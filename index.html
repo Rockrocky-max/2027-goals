@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 年度目標設定（三角核心版）</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Serif TC & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'system-ui', 'sans-serif'],
+            serif: ['"Noto Serif TC"', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 全局 UI 主題變數（與 Canvas 線框海報同步） */
+    :root {
+      --bg-main: #111111;
+      --bg-panel: #181818;
+      --bg-input: #1F1F1F;
+      --border-line: #333333;
+      --accent: #D4AF37;
+      --text-main: #F5F5F0;
+      --text-muted: #A3A39E;
+    }
+
+    body[data-theme="ivory"] {
+      --bg-main: #FAF8F3;
+      --bg-panel: #FFFFFF;
+      --bg-input: #F4F1EA;
+      --border-line: #DCD6C8;
+      --accent: #9C7C38;
+      --text-main: #2C2A27;
+      --text-muted: #6E6A63;
+    }
+
+    body[data-theme="navy"] {
+      --bg-main: #0F1A2E;
+      --bg-panel: #15233D;
+      --bg-input: #1B2C4A;
+      --border-line: #2C436B;
+      --accent: #7EB2FF;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Noto Sans TC', system-ui, sans-serif;
+      min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .panel-box {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-line);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .ui-input {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-line);
+      color: var(--text-main);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .ui-input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.7;
+    }
+    .ui-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: #111111;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+    body[data-theme="ivory"] .btn-accent {
+      color: #FFFFFF;
+    }
+    .btn-accent:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+    .btn-accent:active {
+      transform: translateY(0);
+    }
+
+    /* 9:16 預覽海報外框 */
+    .poster-frame {
+      aspect-ratio: 9 / 16;
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-line);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      background-color: var(--bg-main);
+    }
+
+    .poster-frame canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 生成後高亮脈動效果 */
+    @keyframes posterHighlight {
+      0% {
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 75%, transparent), 0 20px 50px rgba(0, 0, 0, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 28%, transparent), 0 20px 55px rgba(0, 0, 0, 0.45);
+      }
+      100% {
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      }
+    }
+    .poster-pulse {
+      animation: posterHighlight 1.2s ease-out 2;
+    }
+  </style>
+</head>
+<body data-theme="ivory" class="antialiased pb-12">
+
+  <!-- 頂部工具列 -->
+  <header class="sticky top-0 z-40 backdrop-blur-md border-b" style="background-color: color-mix(in srgb, var(--bg-main) 92%, transparent); border-color: var(--border-line);">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 品牌識別 -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg flex items-center justify-center border" style="border-color: var(--accent);">
+          <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" style="color: var(--accent);">
+            <path d="M12 4L20 19H4L12 4Z" stroke-linejoin="round" />
+            <circle cx="12" cy="14" r="1.5" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-serif font-bold text-sm sm:text-base leading-tight">2027 年度目標設定</h1>
+          <p class="text-[11px] leading-tight" style="color: var(--text-muted);">三角核心版・極簡線框架構</p>
+        </div>
+      </div>
+
+      <!-- 動作按鈕列 -->
+      <div class="flex items-center gap-2">
+        <button id="resetBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border transition hover:opacity-80" style="border-color: var(--border-line); color: var(--text-muted);">
+          重置
+        </button>
+        <button id="shareBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium border transition hover:opacity-85" style="border-color: var(--accent); color: var(--accent);">
+          複製分享連結
+        </button>
+        <button id="downloadBtn" type="button" class="btn-accent px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5">
+          <span>下載 PNG 圖片</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 分享檢視提示橫幅 -->
+  <div id="sharedBanner" class="hidden max-w-7xl mx-auto px-4 pt-4">
+    <div class="rounded-xl px-4 py-3 border flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm" style="border-color: var(--accent); background-color: color-mix(in srgb, var(--accent) 10%, transparent);">
+      <span>正在檢視分享的 2027 年度目標海報，您可以直接編輯並自動儲存在您的裝置。</span>
+      <button id="dismissSharedBtn" type="button" class="px-3 py-1 rounded-lg font-bold text-xs btn-accent">
+        切換為我的版本
+      </button>
+    </div>
+  </div>
+
+  <!-- 主版面：上下結構（上方輸入表單區 → 下方海報預覽與下載區） -->
+  <main class="max-w-3xl mx-auto px-4 pt-6 space-y-10">
+
+    <!-- 上方：表單編輯區 -->
+    <section id="formSection" class="space-y-5 scroll-mt-20">
+
+      <!-- 01. 線框主題切換 -->
+      <div class="panel-box rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-serif text-sm font-bold tracking-wider" style="color: var(--accent);">01 / 選擇線框主題</h2>
+          <button id="loadSampleBtn" type="button" class="text-xs underline underline-offset-4 transition hover:opacity-75" style="color: var(--text-muted);">
+            載入範例文字
+          </button>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" data-theme-btn="ivory" class="theme-btn rounded-xl p-2.5 border text-left transition flex items-center gap-2">
+            <span class="w-4 h-4 rounded-full bg-[#FAF8F3] border-2 border-[#9C7C38] shrink-0"></span>
+            <span class="text-xs font-bold">象牙白紙</span>
+          </button>
+          <button type="button" data-theme-btn="navy" class="theme-btn rounded-xl p-2.5 border text-left transition flex items-center gap-2">
+            <span class="w-4 h-4 rounded-full bg-[#0F1A2E] border-2 border-[#7EB2FF] shrink-0"></span>
+            <span class="text-xs font-bold">夜藍藍圖</span>
+          </button>
+          <button type="button" data-theme-btn="blackgold" class="theme-btn rounded-xl p-2.5 border text-left transition flex items-center gap-2">
+            <span class="w-4 h-4 rounded-full bg-[#111111] border-2 border-[#D4AF37] shrink-0"></span>
+            <span class="text-xs font-bold">黑金線框</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 02. 夢想家姓名 & 年度核心文字 -->
+      <div class="panel-box rounded-2xl p-5 space-y-4">
+        <h2 class="font-serif text-sm font-bold tracking-wider" style="color: var(--accent);">02 / 夢想家與年度核心文字</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="dreamerInput" class="block text-xs mb-1.5" style="color: var(--text-muted);">夢想家姓名／暱稱</label>
+            <input id="dreamerInput" type="text" maxlength="16" placeholder="輸入你的名字" class="ui-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="coreWordInput" class="text-xs" style="color: var(--text-muted);">年度代表文字</label>
+              <span class="text-[11px]" style="color: var(--text-muted);">1～4 字</span>
+            </div>
+            <input id="coreWordInput" type="text" maxlength="4" placeholder="例如：穩 或 專注" class="ui-input w-full rounded-xl px-3.5 py-2.5 text-center font-serif text-lg font-bold tracking-widest" />
+          </div>
+        </div>
+        <div>
+          <div class="text-[11px] mb-2" style="color: var(--text-muted);">快速靈感推薦：</div>
+          <div id="wordChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- 03. 三個目標項目（不預設類型） -->
+      <div class="panel-box rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-serif text-sm font-bold tracking-wider" style="color: var(--accent);">03 / 三個目標項目</h2>
+          <span class="text-[11px]" style="color: var(--text-muted);">不預設類型・自由命名</span>
+        </div>
+        <div class="rounded-xl px-3.5 py-2.5 text-xs border leading-relaxed" style="border-color: var(--border-line); background-color: var(--bg-input); color: var(--text-muted);">
+          <strong style="color: var(--accent);">範例推薦：</strong>工作、理財、人際、學習、家庭、休閒、健康、身心
+        </div>
+        <div id="goalsFormContainer" class="space-y-4"></div>
+      </div>
+
+      <!-- 04. 我可以先啟動的第一步 -->
+      <div class="panel-box rounded-2xl p-5 space-y-3">
+        <h2 class="font-serif text-sm font-bold tracking-wider" style="color: var(--accent);">04 / 我可以先啟動的第一步</h2>
+        <textarea id="firstStepInput" rows="2" maxlength="90" placeholder="寫下今天就能立刻開始的一個具體小行動..." class="ui-input w-full rounded-xl px-3.5 py-2.5 text-sm resize-none leading-relaxed"></textarea>
+      </div>
+
+      <!-- 醒目的「確認生成海報」主按鈕 -->
+      <div class="pt-2">
+        <button id="generateBtn" type="button" class="btn-accent w-full py-4 rounded-2xl text-base sm:text-lg font-bold tracking-wider shadow-lg flex items-center justify-center gap-2">
+          <span>✦ 確認生成海報</span>
+          <span class="text-sm font-normal opacity-80">↓ 前往預覽與下載</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 下方：9:16 即時線框海報預覽與下載區 -->
+    <section id="previewSection" class="scroll-mt-20 pt-2 pb-6">
+      <div class="flex items-center justify-between mb-3 px-1 max-w-[440px] mx-auto">
+        <span class="text-xs font-medium tracking-wider" style="color: var(--text-muted);">專屬線框海報預覽（1080 × 1920）</span>
+        <span id="themeBadgeText" class="text-xs font-bold" style="color: var(--accent);">象牙白紙</span>
+      </div>
+      <div id="posterFrame" class="poster-frame cursor-zoom-in" title="點擊放大檢視或長按儲存">
+        <!-- 預覽與下載共用同一個 1080×1920 Canvas -->
+        <canvas id="posterCanvas" width="1080" height="1920"></canvas>
+      </div>
+      <p class="mt-3 text-center text-xs" style="color: var(--text-muted);">
+        點擊海報可放大檢視；手機用戶可長按圖片儲存相簿。所有內容皆自動保存於本機瀏覽器。
+      </p>
+
+      <!-- 海報正下方明顯的動作按鈕列 -->
+      <div class="mt-5 max-w-[440px] mx-auto space-y-2.5">
+        <button id="bottomDownloadBtn" type="button" class="btn-accent w-full py-3.5 rounded-xl text-sm sm:text-base font-bold tracking-wide shadow-md">
+          下載高畫質 PNG 圖片（1080×1920）
+        </button>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="bottomShareBtn" type="button" class="py-2.5 rounded-xl text-xs sm:text-sm font-medium border transition hover:opacity-85" style="border-color: var(--accent); color: var(--accent);">
+            分享連結
+          </button>
+          <button id="backToTopBtn" type="button" class="py-2.5 rounded-xl text-xs sm:text-sm font-medium border transition hover:opacity-80" style="border-color: var(--border-line); color: var(--text-main);">
+            ↑ 返回修改文字
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 圖片下載預覽 Modal（方便手機長按儲存） -->
+  <div id="exportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="panel-box rounded-2xl max-w-md w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b flex items-center justify-between" style="border-color: var(--border-line);">
+        <h3 class="font-serif text-base font-bold" style="color: var(--accent);">2027 年度目標海報已產生</h3>
+        <button id="closeExportModal" type="button" class="w-8 h-8 rounded-full border flex items-center justify-center text-sm hover:opacity-75" style="border-color: var(--border-line);">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1 flex flex-col items-center">
+        <img id="exportPreviewImg" alt="2027 年度目標海報預覽" class="w-full max-w-[290px] rounded-xl border shadow-xl" style="border-color: var(--border-line);" />
+        <p class="mt-3 text-xs text-center leading-relaxed" style="color: var(--text-muted);">
+          手機用戶可<strong style="color: var(--accent);">長按上方圖片</strong>直接儲存至相簿，或點擊下方按鈕下載 PNG。
+        </p>
+      </div>
+      <div class="px-5 py-3.5 border-t flex items-center gap-3" style="border-color: var(--border-line);">
+        <button id="closeExportModalBtn" type="button" class="flex-1 py-2.5 rounded-xl border text-sm font-medium hover:opacity-80" style="border-color: var(--border-line);">
+          返回編輯
+        </button>
+        <a id="modalDownloadLink" download="2027_三角核心年度目標.png" class="flex-1 btn-accent py-2.5 rounded-xl text-sm font-bold text-center cursor-pointer">
+          儲存 PNG
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 重置確認 Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="panel-box rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl">
+      <h3 class="font-serif text-lg font-bold">確定要重置所有內容嗎？</h3>
+      <p class="text-sm mt-2" style="color: var(--text-muted);">
+        這將清除目前的夢想家姓名、年度文字、三個目標與第一步，且無法復原。
+      </p>
+      <div class="mt-6 flex items-center gap-3">
+        <button id="cancelResetBtn" type="button" class="flex-1 py-2.5 rounded-xl border text-sm font-medium" style="border-color: var(--border-line);">
+          取消
+        </button>
+        <button id="confirmResetBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold transition">
+          確定重置
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 通知 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium shadow-2xl opacity-0 pointer-events-none transition-all duration-300 border" style="background-color: var(--bg-panel); border-color: var(--accent); color: var(--accent);">
+    <span id="toastMsg">已複製</span>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. 極簡線框主題配色定義
+     *************************************************************************/
+    const THEMES = {
+      ivory: {
+        name: '象牙白紙',
+        bg: '#FAF8F3',
+        line: '#2C2A27',
+        lineSub: 'rgba(44, 42, 39, 0.28)',
+        axisLine: 'rgba(44, 42, 39, 0.14)',
+        cardFill: '#FFFFFF',
+        accent: '#9C7C38',
+        text: '#2C2A27',
+        textMuted: '#6E6A63'
+      },
+      navy: {
+        name: '夜藍藍圖',
+        bg: '#0F1A2E',
+        line: '#7EB2FF',
+        lineSub: 'rgba(126, 178, 255, 0.32)',
+        axisLine: 'rgba(126, 178, 255, 0.16)',
+        cardFill: '#15233D',
+        accent: '#7EB2FF',
+        text: '#F8FAFC',
+        textMuted: '#94A3B8'
+      },
+      blackgold: {
+        name: '黑金線框',
+        bg: '#111111',
+        line: '#D4AF37',
+        lineSub: 'rgba(212, 175, 55, 0.38)',
+        axisLine: 'rgba(212, 175, 55, 0.18)',
+        cardFill: '#181818',
+        accent: '#D4AF37',
+        text: '#F5F5F0',
+        textMuted: '#A3A39E'
+      }
+    };
+
+    const STORAGE_KEY = 'triangle_wireframe_2027_v3';
+    const SUGGESTED_WORDS = ['穩', '專注', '躍', '簡', '豐', '定', '創', '平衡'];
+    // 中文避頭點全形標點符號
+    const NO_START_PUNCT = new Set(['，', '。', '、', '；', '：', '！', '？', '）', '」', '』', '】', '》', '〉', '…', '—']);
+
+    const GOAL_SLOTS = [
+      { id: 0, badge: '01 / 目標項目', posHint: '上方頂點' },
+      { id: 1, badge: '02 / 目標項目', posHint: '左下頂點' },
+      { id: 2, badge: '03 / 目標項目', posHint: '右下頂點' }
+    ];
+
+    function createEmptyState() {
+      return {
+        theme: 'ivory',
+        dreamerName: '',
+        coreWord: '專注',
+        goals: [
+          { title: '建立穩定節奏', desc: '每週固定安排深度專注時段，減少無效切換與分心。' },
+          { title: '累積長期資產', desc: '持續推進一項能帶來複利價值的作品或核心能力。' },
+          { title: '保持身心餘裕', desc: '維持規律作息與運動習慣，讓能量穩定且持久。' }
+        ],
+        firstStep: ''
+      };
+    }
+
+    function createBlankResetState() {
+      return {
+        theme: state.theme,
+        dreamerName: '',
+        coreWord: '',
+        goals: [
+          { title: '', desc: '' },
+          { title: '', desc: '' },
+          { title: '', desc: '' }
+        ],
+        firstStep: ''
+      };
+    }
+
+    function createSampleState() {
+      return {
+        theme: state.theme,
+        dreamerName: '夢想家',
+        coreWord: '穩',
+        goals: [
+          { title: '建立穩定節奏', desc: '每週固定安排深度專注時段，減少無效切換與分心。' },
+          { title: '累積長期資產', desc: '持續推進一項能帶來複利價值的作品或核心能力。' },
+          { title: '保持身心餘裕', desc: '維持規律作息與運動習慣，讓能量穩定且持久。' }
+        ],
+        firstStep: '今晚花 10 分鐘，把本週最重要的三件事排進日曆。'
+      };
+    }
+
+    let state = createEmptyState();
+    let saveTimer = null;
+
+    /*************************************************************************
+     * 2. 工具函式與狀態存取
+     *************************************************************************/
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function saveState() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('localStorage save failed', err);
+        }
+      }, 150);
+    }
+
+    function mergeState(raw) {
+      const base = createEmptyState();
+      if (!raw || typeof raw !== 'object') return base;
+      if (THEMES[raw.theme]) base.theme = raw.theme;
+      base.dreamerName = typeof raw.dreamerName === 'string' ? raw.dreamerName.slice(0, 16) : '';
+      base.coreWord = typeof raw.coreWord === 'string' ? raw.coreWord.trim().slice(0, 4) : '';
+      base.firstStep = typeof raw.firstStep === 'string' ? raw.firstStep.slice(0, 90) : '';
+      if (Array.isArray(raw.goals)) {
+        for (let i = 0; i < 3; i++) {
+          const item = raw.goals[i];
+          if (item && typeof item === 'object') {
+            base.goals[i] = {
+              title: typeof item.title === 'string' ? item.title.slice(0, 20) : '',
+              desc: typeof item.desc === 'string' ? item.desc.slice(0, 72) : ''
+            };
+          }
+        }
+      }
+      return base;
+    }
+
+    function loadInitialState() {
+      const hash = window.location.hash || '';
+      if (hash.startsWith('#data=')) {
+        try {
+          const jsonStr = decodeURIComponent(escape(atob(hash.slice(6))));
+          state = mergeState(JSON.parse(jsonStr));
+          document.getElementById('sharedBanner').classList.remove('hidden');
+          return;
+        } catch (err) {
+          console.warn('Invalid share URL data', err);
+        }
+      }
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = mergeState(JSON.parse(raw));
+      } catch (err) {
+        console.warn('localStorage load failed', err);
+      }
+    }
+
+    /*************************************************************************
+     * 3. 表單與主題同步
+     *************************************************************************/
+    function applyTheme(themeKey) {
+      const key = THEMES[themeKey] ? themeKey : 'ivory';
+      state.theme = key;
+      document.body.setAttribute('data-theme', key);
+      document.getElementById('themeBadgeText').textContent = THEMES[key].name;
+
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        const active = btn.dataset.themeBtn === key;
+        btn.style.borderColor = active ? 'var(--accent)' : 'var(--border-line)';
+        btn.style.backgroundColor = active
+          ? 'color-mix(in srgb, var(--accent) 12%, transparent)'
+          : 'var(--bg-input)';
+      });
+
+      saveState();
+      renderPoster(document.getElementById('posterCanvas'));
+    }
+
+    function renderWordChips() {
+      const box = document.getElementById('wordChips');
+      box.innerHTML = SUGGESTED_WORDS.map(w => {
+        const active = state.coreWord === w;
+        return `
+          <button
+            type="button"
+            data-pick-word="${w}"
+            class="px-2.5 py-1 rounded-lg text-xs font-serif font-bold border transition"
+            style="${active
+              ? 'background-color: var(--accent); color: #111111; border-color: var(--accent);'
+              : 'background-color: var(--bg-input); color: var(--text-main); border-color: var(--border-line);'}"
+          >${w}</button>
+        `;
+      }).join('');
+
+      box.querySelectorAll('[data-pick-word]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.coreWord = btn.dataset.pickWord;
+          document.getElementById('coreWordInput').value = state.coreWord;
+          renderWordChips();
+          saveState();
+          renderPoster(document.getElementById('posterCanvas'));
+        });
+      });
+    }
+
+    function renderGoalsForm() {
+      const container = document.getElementById('goalsFormContainer');
+      container.innerHTML = GOAL_SLOTS.map(slot => {
+        const g = state.goals[slot.id];
+        return `
+          <div class="rounded-xl p-4 border space-y-2.5" style="border-color: var(--border-line); background-color: var(--bg-input);">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold tracking-wider" style="color: var(--accent);">${slot.badge}</span>
+              <span class="text-[11px]" style="color: var(--text-muted);">${slot.posHint}</span>
+            </div>
+            <input
+              type="text"
+              maxlength="20"
+              data-goal-idx="${slot.id}"
+              data-goal-field="title"
+              value="${escapeHtml(g.title)}"
+              placeholder="輸入目標標題（自由命名，不預設類型）"
+              class="ui-input w-full rounded-lg px-3 py-2 text-sm font-bold"
+              style="background-color: var(--bg-panel);"
+            />
+            <textarea
+              rows="2"
+              maxlength="72"
+              data-goal-idx="${slot.id}"
+              data-goal-field="desc"
+              placeholder="補充具體說明或期望達成的狀態（選填）"
+              class="ui-input w-full rounded-lg px-3 py-2 text-xs sm:text-sm resize-none leading-relaxed"
+              style="background-color: var(--bg-panel);"
+            >${escapeHtml(g.desc)}</textarea>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-goal-field]').forEach(el => {
+        el.addEventListener('input', e => {
+          const idx = Number(e.target.dataset.goalIdx);
+          const field = e.target.dataset.goalField;
+          state.goals[idx][field] = e.target.value;
+          saveState();
+          renderPoster(document.getElementById('posterCanvas'));
+        });
+      });
+    }
+
+    function syncFormFromState() {
+      document.getElementById('dreamerInput').value = state.dreamerName;
+      document.getElementById('coreWordInput').value = state.coreWord;
+      document.getElementById('firstStepInput').value = state.firstStep;
+      renderWordChips();
+      renderGoalsForm();
+      applyTheme(state.theme);
+    }
+
+    /*************************************************************************
+     * 4. 純淨線框 Canvas 繪圖引擎（1080 × 1920）
+     *    - 每個幾何形狀前皆嚴格執行 save/restore 與 beginPath
+     *    - 明確重置 lineWidth、setLineDash([]) 與 globalAlpha
+     *************************************************************************/
+    function buildRoundedRectPath(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + w - radius, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+      ctx.lineTo(x + w, y + h - radius);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+      ctx.lineTo(x + radius, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    function drawLine(ctx, x1, y1, x2, y2, color, width = 1.5, dash = []) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash);
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawCircleNode(ctx, cx, cy, r, fillColor, strokeColor, lineWidth = 2) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.globalAlpha = 1;
+      ctx.setLineDash([]);
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = fillColor;
+      ctx.fill();
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = lineWidth;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawCornerTick(ctx, x, y, dx, dy, len, color) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.globalAlpha = 1;
+      ctx.setLineDash([]);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.moveTo(x + dx * len, y);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x, y + dy * len);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function wrapTextLinesWithKinsoku(ctx, text, maxWidth) {
+      const paragraphs = String(text || '').split('\n');
+      const lines = [];
+
+      for (const para of paragraphs) {
+        const chars = Array.from(para);
+        if (chars.length === 0) {
+          lines.push('');
+          continue;
+        }
+        let line = '';
+        for (let i = 0; i < chars.length; i++) {
+          const ch = chars[i];
+          const test = line + ch;
+          if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+            if (NO_START_PUNCT.has(ch)) {
+              // 避頭點處理：將上一行最後一字與當前標點一起移到下一行
+              if (line.length > 1) {
+                const lineChars = Array.from(line);
+                const lastChar = lineChars.pop();
+                lines.push(lineChars.join(''));
+                line = lastChar + ch;
+              } else {
+                // 若上一行僅一字，直接將標點附於該行尾端
+                lines.push(line + ch);
+                line = '';
+              }
+            } else {
+              lines.push(line);
+              line = ch;
+            }
+          } else {
+            line = test;
+          }
+        }
+        if (line.length > 0) {
+          lines.push(line);
+        }
+      }
+      return lines;
+    }
+
+    function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines, align = 'left') {
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.textAlign = align;
+      const lines = wrapTextLinesWithKinsoku(ctx, text, maxWidth);
+      const count = Math.min(lines.length, maxLines);
+      let curY = y;
+
+      for (let i = 0; i < count; i++) {
+        let content = lines[i];
+        if (i === maxLines - 1 && lines.length > maxLines && content.length > 1) {
+          content = content.slice(0, -1) + '…';
+        }
+        ctx.fillText(content, x, curY);
+        curY += lineHeight;
+      }
+      ctx.restore();
+      return curY;
+    }
+
+    function drawGoalCard(ctx, x, y, w, h, slotIndex, theme) {
+      const slot = GOAL_SLOTS[slotIndex];
+      const goal = state.goals[slotIndex];
+      const titleText = (goal.title || '').trim();
+      const descText = (goal.desc || '').trim();
+      const padX = 32;
+      const bottomSafePad = 32;
+      const innerW = w - padX * 2;
+
+      // 1. 計算標題字級與基線位置（防水平溢界）
+      let tSize = slotIndex === 0 ? 46 : 42;
+      const displayTitle = titleText || '尚未填寫目標標題';
+      ctx.save();
+      while (tSize > 26) {
+        ctx.font = `900 ${tSize}px "Noto Serif TC", serif`;
+        if (ctx.measureText(displayTitle).width <= innerW) break;
+        tSize -= 2;
+      }
+      ctx.restore();
+
+      const badgeY = y + 46;
+      const dividerY = y + 64;
+      const titleBaselineY = dividerY + Math.round(tSize * 1.15);
+
+      // 2. 計算說明內文字級與自動換行（避頭點 + 動態縮放防底部溢界）
+      const descStartY = titleBaselineY + 34;
+      const maxDescBottom = y + h - bottomSafePad;
+      let dSize = slotIndex === 0 ? 32 : 30;
+      let dLineH = Math.round(dSize * 1.48);
+      let descLines = [];
+
+      if (descText) {
+        ctx.save();
+        while (dSize >= 22) {
+          dLineH = Math.round(dSize * 1.48);
+          ctx.font = `500 ${dSize}px "Noto Sans TC", sans-serif`;
+          descLines = wrapTextLinesWithKinsoku(ctx, descText, innerW);
+          const totalDescH = descLines.length > 0
+            ? (descLines.length - 1) * dLineH + Math.round(dSize * 0.9)
+            : 0;
+          if (descStartY + totalDescH <= maxDescBottom) {
+            break;
+          }
+          dSize -= 2;
+        }
+        ctx.restore();
+      }
+
+      // 3. 繪製卡片背景填滿與俐落細線框
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.setLineDash([]);
+      buildRoundedRectPath(ctx, x, y, w, h, 16);
+      ctx.fillStyle = theme.cardFill;
+      ctx.fill();
+      ctx.strokeStyle = theme.line;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      // 4. 頂部標籤
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.font = '700 24px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = theme.accent;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText(slot.badge, x + padX, badgeY);
+      ctx.restore();
+
+      // 5. 標籤下方細分隔線
+      drawLine(ctx, x + padX, dividerY, x + w - padX, dividerY, theme.lineSub, 1.4);
+
+      // 6. 標題文字
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.font = titleText ? `900 ${tSize}px "Noto Serif TC", serif` : `700 ${Math.min(tSize, 34)}px "Noto Serif TC", serif`;
+      ctx.fillStyle = titleText ? theme.text : theme.textMuted;
+      ctx.fillText(displayTitle, x + padX, titleBaselineY);
+      ctx.restore();
+
+      // 7. 說明文字（100% 落在卡片框線內）
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      if (descText) {
+        ctx.font = `500 ${dSize}px "Noto Sans TC", sans-serif`;
+        ctx.fillStyle = theme.textMuted;
+        let curY = descStartY + Math.round(dSize * 0.72);
+        for (let i = 0; i < descLines.length; i++) {
+          ctx.fillText(descLines[i], x + padX, curY);
+          curY += dLineH;
+        }
+      } else {
+        ctx.font = '400 26px "Noto Sans TC", sans-serif';
+        ctx.fillStyle = theme.lineSub;
+        ctx.fillText('可在此補充具體行動或達成標準', x + padX, descStartY + 20);
+      }
+      ctx.restore();
+    }
+
+    function renderPoster(canvas) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = 1080;
+      const H = 1920;
+      const t = THEMES[state.theme] || THEMES.ivory;
+
+      // 重置畫布狀態
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.setLineDash([]);
+      ctx.lineWidth = 1;
+
+      // 1. 純色乾淨背景
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, W, H);
+      ctx.fillStyle = t.bg;
+      ctx.fill();
+      ctx.restore();
+
+      // 2. 雙層極細外框線 + 四角 L 型標記
+      ctx.save();
+      ctx.beginPath();
+      ctx.globalAlpha = 1;
+      ctx.setLineDash([]);
+      ctx.rect(42, 42, 996, 1836);
+      ctx.strokeStyle = t.lineSub;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.rect(54, 54, 972, 1812);
+      ctx.strokeStyle = t.axisLine;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+
+      drawCornerTick(ctx, 42, 42, 1, 1, 26, t.line);
+      drawCornerTick(ctx, 1038, 42, -1, 1, 26, t.line);
+      drawCornerTick(ctx, 42, 1878, 1, -1, 26, t.line);
+      drawCornerTick(ctx, 1038, 1878, -1, -1, 26, t.line);
+
+      // 3. 頁首標題區
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+
+      ctx.font = '600 22px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = t.accent;
+      ctx.fillText('2027 ANNUAL FOCUS', W / 2, 122);
+
+      ctx.font = '900 64px "Noto Serif TC", serif';
+      ctx.fillStyle = t.text;
+      ctx.fillText('2027 年度目標設定', W / 2, 194);
+      ctx.restore();
+
+      drawLine(ctx, 160, 224, 920, 224, t.lineSub, 1.5);
+
+      // 夢想家膠囊標籤（留空時顯示 夢想家：____________，避免重複）
+      const dreamerName = (state.dreamerName || '').trim();
+      const dreamerLabel = dreamerName ? `夢想家：${dreamerName}` : '夢想家：＿＿＿＿＿＿';
+      ctx.save();
+      ctx.font = '600 26px "Noto Sans TC", sans-serif';
+      const badgeW = Math.max(280, ctx.measureText(dreamerLabel).width + 56);
+      const badgeH = 48;
+      const badgeX = (W - badgeW) / 2;
+      const badgeY = 240;
+      buildRoundedRectPath(ctx, badgeX, badgeY, badgeW, badgeH, 24);
+      ctx.fillStyle = t.bg;
+      ctx.fill();
+      ctx.strokeStyle = t.line;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ctx.fillStyle = t.text;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(dreamerLabel, W / 2, badgeY + badgeH / 2 + 1);
+      ctx.restore();
+
+      // 4. 中央等邊正三角形線框架構 (cx=540, cy=908, R=244)
+      const cx = 540;
+      const cy = 908;
+      const R_OUTER = 244;
+      const R_INNER = 216;
+
+      const getVertices = (radius) => {
+        const angles = [-90, 150, 30];
+        return angles.map(deg => {
+          const rad = (deg * Math.PI) / 180;
+          return {
+            x: cx + radius * Math.cos(rad),
+            y: cy + radius * Math.sin(rad)
+          };
+        });
+      };
+
+      const [vTop, vBL, vBR] = getVertices(R_OUTER);
+      const [iTop, iBL, iBR] = getVertices(R_INNER);
+
+      // 4-1. 中心十字/細軸輔助線
+      drawLine(ctx, cx, cy, vTop.x, vTop.y, t.axisLine, 1.2);
+      drawLine(ctx, cx, cy, vBL.x, vBL.y, t.axisLine, 1.2);
+      drawLine(ctx, cx, cy, vBR.x, vBR.y, t.axisLine, 1.2);
+
+      // 4-2. 內層虛線正三角形
+      ctx.save();
+      ctx.beginPath();
+      ctx.globalAlpha = 0.72;
+      ctx.setLineDash([8, 6]);
+      ctx.strokeStyle = t.lineSub;
+      ctx.lineWidth = 1.3;
+      ctx.moveTo(iTop.x, iTop.y);
+      ctx.lineTo(iBL.x, iBL.y);
+      ctx.lineTo(iBR.x, iBR.y);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+
+      // 4-3. 外層主正三角形線框
+      ctx.save();
+      ctx.beginPath();
+      ctx.globalAlpha = 1;
+      ctx.setLineDash([]);
+      ctx.strokeStyle = t.line;
+      ctx.lineWidth = 2.4;
+      ctx.lineJoin = 'round';
+      ctx.moveTo(vTop.x, vTop.y);
+      ctx.lineTo(vBL.x, vBL.y);
+      ctx.lineTo(vBR.x, vBR.y);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+
+      // 4-4. 卡片與頂點之間的乾淨連接線
+      // Card 01 (x=130, y=322, w=820, h=268) 底邊中心 (540, 590) -> vTop (540, 664)
+      drawLine(ctx, 540, 590, vTop.x, vTop.y, t.lineSub, 1.8);
+      // Card 02 (x=80, y=1095, w=440, h=340) 頂邊 -> vBL
+      drawLine(ctx, vBL.x, 1095, vBL.x, vBL.y, t.lineSub, 1.8);
+      // Card 03 (x=560, y=1095, w=440, h=340) 頂邊 -> vBR
+      drawLine(ctx, vBR.x, 1095, vBR.x, vBR.y, t.lineSub, 1.8);
+
+      // 4-5. 三個頂點圓形節點
+      drawCircleNode(ctx, vTop.x, vTop.y, 7.5, t.bg, t.line, 2.4);
+      drawCircleNode(ctx, vBL.x, vBL.y, 7.5, t.bg, t.line, 2.4);
+      drawCircleNode(ctx, vBR.x, vBR.y, 7.5, t.bg, t.line, 2.4);
+
+      // 4-6. 三角形中央「年度核心」文字（動態字級：1字 148px、2字 112px、3~4字 80px）
+      const coreText = (state.coreWord || '').trim() || '專注';
+      const coreChars = Array.from(coreText);
+
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.font = '600 22px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = t.accent;
+      ctx.fillText('年度核心', cx, cy - 82);
+
+      ctx.fillStyle = t.text;
+      ctx.textBaseline = 'middle';
+      if (coreChars.length === 1) {
+        ctx.font = '900 148px "Noto Serif TC", serif';
+        ctx.fillText(coreText, cx, cy + 16);
+      } else if (coreChars.length === 2) {
+        ctx.font = '900 112px "Noto Serif TC", serif';
+        ctx.fillText(coreText, cx, cy + 14);
+      } else {
+        ctx.font = '900 80px "Noto Serif TC", serif';
+        ctx.fillText(coreText, cx, cy + 12);
+      }
+      ctx.restore();
+
+      // 5. 三個獨立目標卡片（防溢界 + 中文避頭點）
+      drawGoalCard(ctx, 130, 322, 820, 268, 0, t);
+      drawGoalCard(ctx, 80, 1095, 440, 340, 1, t);
+      drawGoalCard(ctx, 560, 1095, 440, 340, 2, t);
+
+      // 6. 底部「我可以先啟動的第一步」：有填寫才繪製卡片，留空時不繪製無意義空白矩形
+      const firstStepText = (state.firstStep || '').trim();
+      if (firstStepText) {
+        ctx.save();
+        ctx.globalAlpha = 1;
+        ctx.setLineDash([]);
+        buildRoundedRectPath(ctx, 80, 1495, 920, 215, 16);
+        ctx.fillStyle = t.cardFill;
+        ctx.fill();
+        ctx.strokeStyle = t.line;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalAlpha = 1;
+        ctx.font = '700 28px "Noto Serif TC", serif';
+        ctx.fillStyle = t.accent;
+        ctx.textAlign = 'left';
+        ctx.fillText('我可以先啟動的第一步', 114, 1546);
+        ctx.restore();
+
+        drawLine(ctx, 114, 1566, 966, 1566, t.lineSub, 1.4);
+
+        ctx.save();
+        ctx.font = '500 30px "Noto Sans TC", sans-serif';
+        ctx.fillStyle = t.text;
+        drawWrappedText(ctx, firstStepText, 114, 1620, 852, 44, 2, 'left');
+        ctx.restore();
+      }
+
+      // 7. 品牌頁尾：輕易豐盛學苑 / EASY RICH ACADEMY
+      const footCenterY = 1796;
+      drawLine(ctx, 110, footCenterY, 315, footCenterY, t.lineSub, 1.4);
+      drawLine(ctx, 765, footCenterY, 970, footCenterY, t.lineSub, 1.4);
+
+      const drawDiamond = (dx, dy, r, color) => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = color;
+        ctx.moveTo(dx, dy - r);
+        ctx.lineTo(dx + r, dy);
+        ctx.lineTo(dx, dy + r);
+        ctx.lineTo(dx - r, dy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      };
+      drawDiamond(332, footCenterY, 5, t.accent);
+      drawDiamond(748, footCenterY, 5, t.accent);
+
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.font = '700 40px "Noto Serif TC", serif';
+      ctx.fillStyle = t.text;
+      ctx.fillText('輕易豐盛學苑', W / 2, footCenterY + 12);
+
+      ctx.font = '500 18px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = t.accent;
+      ctx.fillText('E A S Y   R I C H   A C A D E M Y', W / 2, footCenterY + 46);
+      ctx.restore();
+    }
+
+    /*************************************************************************
+     * 5. 分享、下載 PNG 與事件綁定
+     *************************************************************************/
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    async function handleShare() {
+      try {
+        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+        const shareUrl = `${window.location.href.split('#')[0]}#data=${encoded}`;
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: '2027 年度目標設定（三角核心版）',
+              text: `我的 2027 年度核心文字是「${state.coreWord || '穩'}」，一起設定三個核心目標！`,
+              url: shareUrl
+            });
+            showToast('已完成分享');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        copyTextFallback(shareUrl);
+        showToast('分享連結已複製到剪貼簿');
+      } catch (err) {
+        showToast('產生分享連結失敗');
+      }
+    }
+
+    async function handleDownload() {
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (e) {}
+      }
+      const canvas = document.getElementById('posterCanvas');
+      renderPoster(canvas);
+
+      const dataUrl = canvas.toDataURL('image/png');
+      const safeName = (state.dreamerName || '夢想家').trim().replace(/[\\/:*?"<>|]/g, '');
+      const fileName = `2027_三角核心年度目標_${safeName}.png`;
+
+      document.getElementById('exportPreviewImg').src = dataUrl;
+      const dlLink = document.getElementById('modalDownloadLink');
+      dlLink.href = dataUrl;
+      dlLink.download = fileName;
+
+      const modal = document.getElementById('exportModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('已產生 1080×1920 高清 PNG');
+    }
+
+    function init() {
+      loadInitialState();
+      syncFormFromState();
+
+      // 主題按鈕
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyTheme(btn.dataset.themeBtn));
+      });
+
+      // 表單輸入監聽
+      document.getElementById('dreamerInput').addEventListener('input', e => {
+        state.dreamerName = e.target.value;
+        saveState();
+        renderPoster(document.getElementById('posterCanvas'));
+      });
+      document.getElementById('coreWordInput').addEventListener('input', e => {
+        state.coreWord = e.target.value.slice(0, 4);
+        renderWordChips();
+        saveState();
+        renderPoster(document.getElementById('posterCanvas'));
+      });
+      document.getElementById('firstStepInput').addEventListener('input', e => {
+        state.firstStep = e.target.value;
+        saveState();
+        renderPoster(document.getElementById('posterCanvas'));
+      });
+
+      // 範例 / 分享 / 下載
+      document.getElementById('loadSampleBtn').addEventListener('click', () => {
+        state = createSampleState();
+        syncFormFromState();
+        saveState();
+        showToast('已載入範例文字');
+      });
+      document.getElementById('shareBtn').addEventListener('click', handleShare);
+      document.getElementById('downloadBtn').addEventListener('click', handleDownload);
+      document.getElementById('bottomShareBtn').addEventListener('click', handleShare);
+      document.getElementById('bottomDownloadBtn').addEventListener('click', handleDownload);
+
+      // 確認生成海報：重繪、平滑捲動至最下方圖片區、高亮脈動提示與 Toast
+      document.getElementById('generateBtn').addEventListener('click', async () => {
+        if (document.fonts && document.fonts.ready) {
+          try { await document.fonts.ready; } catch (e) {}
+        }
+        renderPoster(document.getElementById('posterCanvas'));
+        const previewSection = document.getElementById('previewSection');
+        previewSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        const frame = document.getElementById('posterFrame');
+        frame.classList.remove('poster-pulse');
+        void frame.offsetWidth; // 重新觸發動畫
+        frame.classList.add('poster-pulse');
+
+        showToast('已生成專屬海報，請檢視並下載！');
+      });
+
+      // 返回修改文字
+      document.getElementById('backToTopBtn').addEventListener('click', () => {
+        document.getElementById('formSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      // 點擊海報預覽區放大檢視（方便手機長按儲存）
+      document.getElementById('posterFrame').addEventListener('click', () => {
+        const canvas = document.getElementById('posterCanvas');
+        renderPoster(canvas);
+        const dataUrl = canvas.toDataURL('image/png');
+        const safeName = (state.dreamerName || '夢想家').trim().replace(/[\\/:*?"<>|]/g, '');
+        document.getElementById('exportPreviewImg').src = dataUrl;
+        const dlLink = document.getElementById('modalDownloadLink');
+        dlLink.href = dataUrl;
+        dlLink.download = `2027_三角核心年度目標_${safeName}.png`;
+        const modal = document.getElementById('exportModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+
+      // 關閉分享提示
+      document.getElementById('dismissSharedBtn').addEventListener('click', () => {
+        document.getElementById('sharedBanner').classList.add('hidden');
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+        saveState();
+        showToast('已切換為您的個人版本');
+      });
+
+      // 重置彈窗
+      const resetModal = document.getElementById('resetModal');
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        resetModal.classList.remove('hidden');
+        resetModal.classList.add('flex');
+      });
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+      });
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        state = createBlankResetState();
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        syncFormFromState();
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+        showToast('已重置所有內容');
+      });
+
+      // 下載預覽彈窗關閉
+      const exportModal = document.getElementById('exportModal');
+      const closeExport = () => {
+        exportModal.classList.add('hidden');
+        exportModal.classList.remove('flex');
+      };
+      document.getElementById('closeExportModal').addEventListener('click', closeExport);
+      document.getElementById('closeExportModalBtn').addEventListener('click', closeExport);
+
+      // 字型載入完成後重繪確保顯示一致
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => renderPoster(document.getElementById('posterCanvas')));
+      } else {
+        renderPoster(document.getElementById('posterCanvas'));
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
