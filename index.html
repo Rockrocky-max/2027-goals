@@ -56,6 +56,16 @@
       --text-muted: #94A3B8;
     }
 
+    body[data-theme="newyear"] {
+      --bg-main: #7A161A;
+      --bg-panel: #8C1C20;
+      --bg-input: #661114;
+      --border-line: rgba(242, 201, 76, 0.38);
+      --accent: #F2C94C;
+      --text-main: #FFF8EB;
+      --text-muted: #E6C7B2;
+    }
+
     body {
       background-color: var(--bg-main);
       color: var(--text-main);
@@ -196,7 +206,7 @@
             載入範例文字
           </button>
         </div>
-        <div class="grid grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <button type="button" data-theme-btn="ivory" class="theme-btn rounded-xl p-2.5 border text-left transition flex items-center gap-2">
             <span class="w-4 h-4 rounded-full bg-[#FAF8F3] border-2 border-[#9C7C38] shrink-0"></span>
             <span class="text-xs font-bold">象牙白紙</span>
@@ -208,6 +218,10 @@
           <button type="button" data-theme-btn="blackgold" class="theme-btn rounded-xl p-2.5 border text-left transition flex items-center gap-2">
             <span class="w-4 h-4 rounded-full bg-[#111111] border-2 border-[#D4AF37] shrink-0"></span>
             <span class="text-xs font-bold">黑金線框</span>
+          </button>
+          <button type="button" data-theme-btn="newyear" class="theme-btn rounded-xl p-2.5 border text-left transition flex items-center gap-2">
+            <span class="w-4 h-4 rounded-full bg-[#7A161A] border-2 border-[#F2C94C] shrink-0"></span>
+            <span class="text-xs font-bold">新年紅金</span>
           </button>
         </div>
       </div>
@@ -376,6 +390,17 @@
         accent: '#D4AF37',
         text: '#F5F5F0',
         textMuted: '#A3A39E'
+      },
+      newyear: {
+        name: '新年紅金',
+        bg: '#7A161A',
+        line: '#F2C94C',
+        lineSub: 'rgba(242, 201, 76, 0.38)',
+        axisLine: 'rgba(242, 201, 76, 0.2)',
+        cardFill: '#8C1C20',
+        accent: '#F2C94C',
+        text: '#FFF8EB',
+        textMuted: '#E6C7B2'
       }
     };
 
@@ -1047,10 +1072,10 @@
         ctx.restore();
       }
 
-      // 7. 品牌頁尾：輕易豐盛學苑 / EASY RICH ACADEMY
+      // 7. 品牌頁尾：TRIANGLE FOCUS GOALS
       const footCenterY = 1796;
-      drawLine(ctx, 110, footCenterY, 315, footCenterY, t.lineSub, 1.4);
-      drawLine(ctx, 765, footCenterY, 970, footCenterY, t.lineSub, 1.4);
+      drawLine(ctx, 110, footCenterY, 270, footCenterY, t.lineSub, 1.4);
+      drawLine(ctx, 810, footCenterY, 970, footCenterY, t.lineSub, 1.4);
 
       const drawDiamond = (dx, dy, r, color) => {
         ctx.save();
@@ -1065,20 +1090,20 @@
         ctx.fill();
         ctx.restore();
       };
-      drawDiamond(332, footCenterY, 5, t.accent);
-      drawDiamond(748, footCenterY, 5, t.accent);
+      drawDiamond(286, footCenterY, 5, t.accent);
+      drawDiamond(794, footCenterY, 5, t.accent);
 
       ctx.save();
       ctx.globalAlpha = 1;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
-      ctx.font = '700 40px "Noto Serif TC", serif';
+      ctx.font = '700 32px "Noto Serif TC", serif';
       ctx.fillStyle = t.text;
-      ctx.fillText('輕易豐盛學苑', W / 2, footCenterY + 12);
+      ctx.fillText('TRIANGLE FOCUS GOALS', W / 2, footCenterY + 10);
 
-      ctx.font = '500 18px "Noto Sans TC", sans-serif';
+      ctx.font = '500 20px "Noto Sans TC", sans-serif';
       ctx.fillStyle = t.accent;
-      ctx.fillText('E A S Y   R I C H   A C A D E M Y', W / 2, footCenterY + 46);
+      ctx.fillText('2027 年度目標設定・三角核心版', W / 2, footCenterY + 46);
       ctx.restore();
     }
 
